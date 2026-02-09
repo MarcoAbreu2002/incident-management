@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${client.id != null ? 'Edit Client' : 'Create Client'}">Create Client</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { background: white; border-radius: 12px; padding: 30px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .back-link { color: #667eea; text-decoration: none; font-size: 14px; margin-bottom: 15px; display: inline-block; }
+        .header h1 { color: #2d3748; font-size: 28px; font-weight: 700; }
+        .header-subtitle { color: #718096; font-size: 14px; }
+        .form-container { background: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; font-size: 14px; }
+        .required { color: #e53e3e; margin-left: 4px; }
+        input[type="text"], input[type="email"], input[type="tel"] { width: 100%; padding: 12px 15px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; transition: all 0.3s; }
+        input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .form-actions { display: flex; gap: 15px; justify-content: flex-end; margin-top: 30px; padding-top: 30px; border-top: 2px solid #e2e8f0; }
+        .btn-primary { padding: 12px 30px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-secondary { padding: 12px 30px; background: white; color: #4a5568; border: 2px solid #e2e8f0; border-radius: 8px; font-weight: 600; text-decoration: none; display: inline-block; }
+        .help-text { font-size: 12px; color: #a0aec0; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/clients" class="back-link">← Back to clients</a>
+            <h1 th:text="${client.id != null ? '✏️ Edit Client' : '➕ Create New Client'}">Create New Client</h1>
+            <p class="header-subtitle">Add or modify client organization details</p>
+        </div>
+
+        <div class="form-container">
+            <form th:action="${client.id != null ? '/clients/' + client.id + '/update' : '/clients/create'}" 
+                  th:object="${client}" 
+                  method="post">
+                
+                <div class="form-group">
+                    <label for="name">
+                        Company Name
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text" id="name" th:field="*{name}" required placeholder="e.g., Acme Corporation">
+                    <p class="help-text">Official registered company name</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactPerson">Contact Person</label>
+                    <input type="text" id="contactPerson" th:field="*{contactPerson}" placeholder="e.g., John Doe">
+                    <p class="help-text">Primary point of contact</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" th:field="*{email}" placeholder="contact@company.com">
+                    <p class="help-text">Main contact email for notifications</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" th:field="*{phone}" placeholder="+351 123 456 789">
+                    <p class="help-text">Contact phone number</p>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/clients" class="btn-secondary">Cancel</a>
+                    <button type="submit" class="btn-primary" 
+                            th:text="${client.id != null ? 'Update Client' : 'Create Client'}">Create Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

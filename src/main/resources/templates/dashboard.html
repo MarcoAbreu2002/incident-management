@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - IMS</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f7fafc;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .navbar-menu a {
+            color: #4a5568;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .navbar-menu a:hover {
+            background: #edf2f7;
+            color: #667eea;
+        }
+
+        .navbar-menu a.active {
+            color: #667eea;
+            background: #edf2f7;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c53030;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .metric-title {
+            font-size: 14px;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-icon {
+            font-size: 24px;
+        }
+
+        .metric-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .metric-change {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .metric-change.positive {
+            color: #48bb78;
+        }
+
+        .metric-change.negative {
+            color: #f56565;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Recent Incidents */
+        .recent-incidents {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .view-all-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .incidents-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .incident-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .incident-item:hover {
+            background: #f7fafc;
+            border-color: #cbd5e0;
+        }
+
+        .incident-info {
+            flex: 1;
+        }
+
+        .incident-id {
+            font-size: 12px;
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .incident-title-text {
+            font-size: 14px;
+            color: #2d3748;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .incident-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-critical {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .priority-high {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .priority-medium {
+            background: #fef5e7;
+            color: #c87d0e;
+        }
+
+        .priority-low {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .time-ago {
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-menu {
+                display: none;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-brand">🎯 Incident Management System</div>
+        <ul class="navbar-menu">
+            <li><a href="/dashboard" class="active">Dashboard</a></li>
+            <li><a href="/incidents">Incidents</a></li>
+            <li><a href="/clients">Clients</a></li>
+            <li><a href="/reports">Reports</a></li>
+            <li><a href="/settings">Settings</a></li>
+            <li th:if="${currentUser.role.name() == 'MANAGER'}"><a href="/users">Users</a></li>
+        </ul>
+        <div class="user-section">
+            <div class="user-info">
+                <div class="user-name" th:text="${currentUser.fullName}">User Name</div>
+                <div class="user-role" th:text="${currentUser.role}">OPERATOR</div>
+            </div>
+            <a href="/logout" class="btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Open Incidents</span>
+                    <span class="metric-icon">📋</span>
+                </div>
+                <div class="metric-value" th:text="${statistics['open']}">26</div>
+                <div class="metric-change positive">↑ 8% from last week</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Critical Priority</span>
+                    <span class="metric-icon">🔴</span>
+                </div>
+                <div class="metric-value" th:text="${statistics['critical']}">3</div>
+                <div class="metric-change positive">↑ 2 new today</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">SLA Compliance</span>
+                    <span class="metric-icon">✅</span>
+                </div>
+                <div class="metric-value" th:text="${slaCompliance}">94%</div>
+                <div class="metric-change positive">↑ 3% improvement</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Avg Resolution</span>
+                    <span class="metric-icon">⏱️</span>
+                </div>
+                <div class="metric-value" th:text="${avgResolutionTime}">4.2h</div>
+                <div class="metric-change negative">↓ 12% faster</div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Incidents Trend Chart -->
+            <div class="chart-card">
+                <h2 class="chart-title">📈 Incidents Trend (Last 7 Days)</h2>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Priority Distribution Chart -->
+            <div class="chart-card">
+                <h2 class="chart-title">🎯 Priority Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="priorityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Distribution Chart -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h2 class="chart-title">📊 Status Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Resolution Time Chart -->
+            <div class="chart-card">
+                <h2 class="chart-title">⏱️ Average Resolution Time by Priority</h2>
+                <div class="chart-container">
+                    <canvas id="resolutionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Incidents -->
+        <div class="recent-incidents">
+            <div class="section-header">
+                <h2 class="section-title">🔥 Recent Incidents</h2>
+                <a href="/incidents" class="view-all-link">View All →</a>
+            </div>
+            <div class="incidents-list">
+                <div class="incident-item" th:each="incident : ${recentIncidents}" 
+                     th:onclick="'window.location.href=\'/incident/' + ${incident.id} + '\';'">
+                    <div class="incident-info">
+                        <div class="incident-id" th:text="'#' + ${incident.id}">#001</div>
+                        <div class="incident-title-text" th:text="${incident.title}">Server outage in production</div>
+                    </div>
+                    <div class="incident-meta">
+                        <span class="badge" 
+                              th:classappend="${'priority-' + #strings.toLowerCase(incident.priority)}"
+                              th:text="${incident.priority}">CRITICAL</span>
+                        <span class="time-ago" th:text="${#temporals.format(incident.createdAt, 'dd/MM HH:mm')}">2h ago</span>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(recentIncidents)}" style="text-align: center; padding: 40px; color: #a0aec0;">
+                    No recent incidents
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Get data from Thymeleaf
+        const stats = /*[[${statistics}]]*/ {};
+        const trendData = /*[[${trendData}]]*/ [];
+        const statusCounts = /*[[${statusCounts}]]*/ {};
+
+        // Incidents Trend Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: trendData.map(d => d.date),
+                datasets: [{
+                    label: 'New Incidents',
+                    data: trendData.map(d => d.count),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Priority Distribution Chart
+        const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+        new Chart(priorityCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Critical', 'High', 'Medium', 'Low'],
+                datasets: [{
+                    data: [
+                        stats.critical || 0,
+                        stats.high || 0,
+                        stats.medium || 0,
+                        stats.low || 0
+                    ],
+                    backgroundColor: [
+                        '#fc8181',
+                        '#f6ad55',
+                        '#f6e05e',
+                        '#68d391'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Status Distribution Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(statusCounts),
+                datasets: [{
+                    label: 'Incidents',
+                    data: Object.values(statusCounts),
+                    backgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Resolution Time Chart
+        const resolutionCtx = document.getElementById('resolutionChart').getContext('2d');
+        new Chart(resolutionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Critical', 'High', 'Medium', 'Low'],
+                datasets: [{
+                    label: 'Hours',
+                    data: [2.5, 4.2, 8.5, 12.3],
+                    backgroundColor: [
+                        '#fc8181',
+                        '#f6ad55',
+                        '#f6e05e',
+                        '#68d391'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Hours'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
