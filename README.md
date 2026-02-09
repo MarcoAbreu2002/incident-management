@@ -311,7 +311,7 @@ incident-management/
 - `POST /settings/update-profile` - Update profile
 - `POST /settings/change-password` - Change password
 
-## 🎨 Key Features
+## Key Features
 
 ### Automatic Priority Calculation
 The system automatically calculates incident priority based on a proven Impact × Urgency matrix, ensuring consistent prioritization.
